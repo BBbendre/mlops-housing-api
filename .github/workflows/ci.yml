@@ -1,0 +1,22 @@
+name: CI/CD Pipeline
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.9
+
+      - run: pip install -r requirements.txt
+
+      - run: docker build -t ${{ secrets.DOCKER_USERNAME }}/mlops-api .
+
+      - run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      - run: docker push ${{ secrets.DOCKER_USERNAME }}/mlops-api
